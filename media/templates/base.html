@@ -22,15 +22,32 @@
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
                     <h1 class="text-xl font-bold text-gray-900">
-                        <a href="/" class="hover:text-indigo-600">Local MediaHub</a>
+                        <a href="/" class="hover:text-indigo-600">📺 Local MediaHub</a>
                     </h1>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <a href="/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">All Media</a>
-                    <a href="/photos/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Photos</a>
-                    <a href="/videos/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Videos</a>
-                    <a href="/files/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Documents</a>
-                    <a href="/admin/" class="bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-2 rounded-md text-sm font-medium">Admin</a>
+                <div class="flex items-center space-x-2">
+                    <!-- User Links -->
+                    <a href="/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium" title="View all media">
+                        📚 Media Library
+                    </a>
+                    <a href="/photos/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">
+                        📷 Photos
+                    </a>
+                    <a href="/videos/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">
+                        🎬 Videos
+                    </a>
+                    <a href="/files/" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">
+                        📄 Documents
+                    </a>
+                    
+                    <!-- Admin Section -->
+                    <div class="border-l border-gray-300 px-2"></div>
+                    <a href="{% url 'admin_upload' %}" class="bg-red-600 text-white hover:bg-red-700 px-3 py-2 rounded-md text-sm font-medium" title="Admin upload page">
+                        🔐 Admin Upload
+                    </a>
+                    <a href="/admin/" class="bg-indigo-600 text-white hover:bg-indigo-700 px-3 py-2 rounded-md text-sm font-medium">
+                        ⚙️ Admin Panel
+                    </a>
                 </div>
             </div>
         </div>

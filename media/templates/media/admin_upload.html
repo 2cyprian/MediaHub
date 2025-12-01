@@ -1,0 +1,189 @@
+<!-- media/templates/media/admin_upload.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Admin - Upload Files{% endblock title %}
+
+{% block content %}
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <h1 class="text-3xl font-extrabold text-red-900 mb-2">🔐 Admin Panel - Upload Files</h1>
+            <p class="text-red-700">Only administrators can upload media files</p>
+        </div>
+        
+        <!-- Upload Form -->
+        <form id="uploadForm" class="bg-white p-8 rounded-lg shadow-lg">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Photos Upload -->
+                <div class="border-2 border-dashed border-indigo-300 rounded-lg p-6 hover:border-indigo-500 transition">
+                    <label for="photos" class="block">
+                        <div class="text-center cursor-pointer">
+                            <div class="text-4xl mb-2">📷</div>
+                            <p class="font-semibold text-gray-700">Upload Photos</p>
+                            <p class="text-sm text-gray-500">JPG, PNG (Multiple)</p>
+                        </div>
+                        <input type="file" id="photos" name="photos" multiple accept="image/*" 
+                               class="hidden">
+                    </label>
+                    <div id="photoList" class="mt-3 text-sm text-gray-600"></div>
+                </div>
+                
+                <!-- Videos Upload -->
+                <div class="border-2 border-dashed border-green-300 rounded-lg p-6 hover:border-green-500 transition">
+                    <label for="videos" class="block">
+                        <div class="text-center cursor-pointer">
+                            <div class="text-4xl mb-2">🎬</div>
+                            <p class="font-semibold text-gray-700">Upload Videos</p>
+                            <p class="text-sm text-gray-500">MP4, WebM (Multiple)</p>
+                        </div>
+                        <input type="file" id="videos" name="videos" multiple accept="video/*" 
+                               class="hidden">
+                    </label>
+                    <div id="videoList" class="mt-3 text-sm text-gray-600"></div>
+                </div>
+                
+                <!-- Documents Upload -->
+                <div class="border-2 border-dashed border-orange-300 rounded-lg p-6 hover:border-orange-500 transition">
+                    <label for="documents" class="block">
+                        <div class="text-center cursor-pointer">
+                            <div class="text-4xl mb-2">📄</div>
+                            <p class="font-semibold text-gray-700">Upload Documents</p>
+                            <p class="text-sm text-gray-500">PDF, DOC, TXT (Multiple)</p>
+                        </div>
+                        <input type="file" id="documents" name="documents" multiple 
+                               accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.pptx" class="hidden">
+                    </label>
+                    <div id="documentList" class="mt-3 text-sm text-gray-600"></div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div id="progressContainer" class="hidden mb-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Uploading...</span>
+                    <span id="progressPercent" class="text-sm font-medium text-gray-700">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Status Messages -->
+            <div id="statusMessage" class="hidden mb-6 p-4 rounded-lg"></div>
+            
+            <!-- Submit Button -->
+            <div class="flex gap-4">
+                <button type="submit" 
+                        class="flex-1 bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition duration-150">
+                    Upload Files
+                </button>
+                <a href="{% url 'user_media' %}" 
+                   class="flex-1 text-center bg-gray-400 text-white font-semibold py-3 rounded-lg hover:bg-gray-500 transition duration-150">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Update file lists when files are selected
+        document.getElementById('photos').addEventListener('change', function() {
+            updateFileList('photoList', this.files);
+        });
+        
+        document.getElementById('videos').addEventListener('change', function() {
+            updateFileList('videoList', this.files);
+        });
+        
+        document.getElementById('documents').addEventListener('change', function() {
+            updateFileList('documentList', this.files);
+        });
+        
+        function updateFileList(elementId, files) {
+            const listEl = document.getElementById(elementId);
+            if (files.length === 0) {
+                listEl.innerHTML = '';
+            } else {
+                let html = '<ul class="list-disc list-inside">';
+                for (let file of files) {
+                    html += `<li class="truncate">${file.name}</li>`;
+                }
+                html += '</ul>';
+                listEl.innerHTML = html;
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const photoCount = document.getElementById('photos').files.length;
+            const videoCount = document.getElementById('videos').files.length;
+            const documentCount = document.getElementById('documents').files.length;
+            
+            if (photoCount + videoCount + documentCount === 0) {
+                showMessage('Please select at least one file', 'error');
+                return;
+            }
+            
+            // Show progress
+            document.getElementById('progressContainer').classList.remove('hidden');
+            document.getElementById('statusMessage').classList.add('hidden');
+            
+            try {
+                const response = await fetch('{% url "admin_upload" %}', {
+                    method: 'POST',
+                    body: formData,
+                });
+                
+                const data = await response.json();
+                
+                document.getElementById('progressContainer').classList.add('hidden');
+                
+                if (data.status === 'success') {
+                    showMessage(`✅ Successfully uploaded ${data.uploaded} file(s)!`, 'success');
+                    // Reset form
+                    document.getElementById('uploadForm').reset();
+                    document.getElementById('photoList').innerHTML = '';
+                    document.getElementById('videoList').innerHTML = '';
+                    document.getElementById('documentList').innerHTML = '';
+                    
+                    setTimeout(() => {
+                        window.location.href = '{% url "user_media" %}';
+                    }, 2000);
+                } else if (data.status === 'partial') {
+                    let message = `⚠️ Uploaded ${data.uploaded} file(s). `;
+                    if (data.errors.length > 0) {
+                        message += `Errors: ${data.errors.join(', ')}`;
+                    }
+                    showMessage(message, 'warning');
+                } else {
+                    showMessage('❌ Upload failed', 'error');
+                }
+            } catch (error) {
+                document.getElementById('progressContainer').classList.add('hidden');
+                showMessage(`❌ Error: ${error.message}`, 'error');
+            }
+        });
+        
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('statusMessage');
+            messageEl.textContent = message;
+            messageEl.classList.remove('hidden', 'bg-green-50', 'text-green-700', 'border-green-200', 
+                                       'bg-red-50', 'text-red-700', 'border-red-200',
+                                       'bg-yellow-50', 'text-yellow-700', 'border-yellow-200');
+            
+            if (type === 'success') {
+                messageEl.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+            } else if (type === 'error') {
+                messageEl.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+            } else if (type === 'warning') {
+                messageEl.classList.add('bg-yellow-50', 'text-yellow-700', 'border', 'border-yellow-200');
+            }
+        }
+    </script>
+
+{% endblock content %}

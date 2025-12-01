@@ -12,6 +12,27 @@
         {{ page_title }}
     </h1>
     
+    <!-- Action Bar -->
+    <div class="mb-6 flex flex-wrap gap-4">
+        <a href="{% url 'upload_files' %}" 
+           class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">
+            ➕ Upload Files
+        </a>
+        {% if show_bulk_download and photos or videos or documents %}
+            <button id="bulkDownloadBtn" 
+                    class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled>
+                📦 Download Selected
+            </button>
+        {% endif %}
+    </div>
+    
+    <!-- Bulk Download Form (hidden) -->
+    <form id="bulkDownloadForm" method="POST" action="{% url 'bulk_download' %}" class="hidden">
+        {% csrf_token %}
+        <div id="selectedIds"></div>
+    </form>
+    
     <!-- Photos Section -->
     {% if photos %}
         <h2 class="text-2xl font-bold text-gray-800 mb-4">Photos for Download:</h2>
@@ -20,6 +41,11 @@
         
         {% for photo in photos %}
             <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                
+                {% if show_bulk_download %}
+                    <input type="checkbox" class="photo-checkbox absolute mt-2 ml-2 w-5 h-5 cursor-pointer" 
+                           data-id="{{ photo.id }}" value="{{ photo.id }}">
+                {% endif %}
                 
                 <!-- Image Display -->
                 <a href="{{ photo.image.url }}" target="_blank">
@@ -59,6 +85,11 @@
         {% for video in videos %}
             <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
                 
+                {% if show_bulk_download %}
+                    <input type="checkbox" class="video-checkbox absolute mt-2 ml-2 w-5 h-5 cursor-pointer" 
+                           data-id="{{ video.id }}" value="{{ video.id }}">
+                {% endif %}
+                
                 <!-- Video Display -->
                 <video controls class="w-full h-48 object-cover">
                     <source src="{{ video.file.url }}" type="video/mp4">
@@ -93,6 +124,11 @@
         
         {% for document in documents %}
             <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                
+                {% if show_bulk_download %}
+                    <input type="checkbox" class="document-checkbox absolute mt-2 ml-2 w-5 h-5 cursor-pointer" 
+                           data-id="{{ document.id }}" value="{{ document.id }}">
+                {% endif %}
                 
                 <!-- Document Icon -->
                 <div class="bg-gray-100 h-48 flex items-center justify-center">
@@ -137,5 +173,63 @@
     {% endif %}
 
     <!-- (ZIP Download feature will be implemented later, as it requires file system logic) -->
+    
+    <script>
+        {% if show_bulk_download %}
+        // Bulk download functionality
+        const photoCheckboxes = document.querySelectorAll('.photo-checkbox');
+        const videoCheckboxes = document.querySelectorAll('.video-checkbox');
+        const documentCheckboxes = document.querySelectorAll('.document-checkbox');
+        const bulkDownloadBtn = document.getElementById('bulkDownloadBtn');
+        const bulkDownloadForm = document.getElementById('bulkDownloadForm');
+        
+        function updateBulkDownloadState() {
+            const photoIds = Array.from(photoCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+            const videoIds = Array.from(videoCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+            const documentIds = Array.from(documentCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+            
+            const hasSelection = photoIds.length > 0 || videoIds.length > 0 || documentIds.length > 0;
+            bulkDownloadBtn.disabled = !hasSelection;
+            
+            // Update hidden form
+            const selectedIdsDiv = document.getElementById('selectedIds');
+            selectedIdsDiv.innerHTML = '';
+            
+            photoIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'photo_ids';
+                input.value = id;
+                selectedIdsDiv.appendChild(input);
+            });
+            
+            videoIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'video_ids';
+                input.value = id;
+                selectedIdsDiv.appendChild(input);
+            });
+            
+            documentIds.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'document_ids';
+                input.value = id;
+                selectedIdsDiv.appendChild(input);
+            });
+        }
+        
+        photoCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkDownloadState));
+        videoCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkDownloadState));
+        documentCheckboxes.forEach(cb => cb.addEventListener('change', updateBulkDownloadState));
+        
+        bulkDownloadBtn.addEventListener('click', function() {
+            if (!this.disabled) {
+                bulkDownloadForm.submit();
+            }
+        });
+        {% endif %}
+    </script>
 
 {% endblock content %}

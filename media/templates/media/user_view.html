@@ -1,0 +1,144 @@
+<!-- media/templates/media/user_view.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-2">
+        📚 {{ page_title }}
+    </h1>
+    
+    <!-- Info Banner -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <p class="text-blue-700">View and download all available media files</p>
+    </div>
+    
+    <!-- Photos Section -->
+    {% if photos %}
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">📷 Photos</h2>
+        <!-- Responsive Photo Grid using Tailwind -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        
+        {% for photo in photos %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                
+                <!-- Image Display -->
+                <a href="{{ photo.image.url }}" target="_blank">
+                    <img 
+                        src="{{ photo.image.url }}" 
+                        alt="{{ photo.title|default:'Untitled Photo' }}" 
+                        class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition"
+                    >
+                </a>
+                
+                <!-- Photo Details -->
+                <div class="p-4">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">
+                        {{ photo.title|default:"Untitled Photo" }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        📅 {{ photo.uploaded_at|date:"F d, Y, g:i A" }}
+                    </p>
+                    
+                    <!-- Download Button -->
+                    <a href="{{ photo.image.url }}" download="{{ photo.title|default:'photo' }}-{{ photo.id }}.jpg" 
+                       class="inline-block w-full text-center bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 transition duration-150 font-medium">
+                        ⬇️ Download
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+        
+        </div>
+    {% endif %}
+
+    <!-- Videos Section -->
+    {% if videos %}
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">🎬 Videos</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        
+        {% for video in videos %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                
+                <!-- Video Display -->
+                <div class="bg-black h-48 flex items-center justify-center relative group">
+                    <video class="w-full h-full object-cover" controls>
+                        <source src="{{ video.file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                
+                <!-- Video Details -->
+                <div class="p-4">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">
+                        {{ video.title|default:"Untitled Video" }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        📅 {{ video.uploaded_at|date:"F d, Y, g:i A" }}
+                    </p>
+                    
+                    <!-- Download Button -->
+                    <a href="{{ video.file.url }}" download="{{ video.title|default:'video' }}-{{ video.id }}.mp4" 
+                       class="inline-block w-full text-center bg-green-600 text-white py-2 rounded-md hover:bg-green-700 transition duration-150 font-medium">
+                        ⬇️ Download
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+        
+        </div>
+    {% endif %}
+
+    <!-- Documents Section -->
+    {% if documents %}
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">📄 Documents</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        
+        {% for document in documents %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                
+                <!-- Document Icon -->
+                <div class="bg-gray-100 h-48 flex items-center justify-center">
+                    <span class="text-6xl">📄</span>
+                </div>
+                
+                <!-- Document Details -->
+                <div class="p-4">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">
+                        {{ document.title|default:"Untitled Document" }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        📅 {{ document.uploaded_at|date:"F d, Y, g:i A" }}
+                    </p>
+                    
+                    <!-- Download Button -->
+                    <a href="{{ document.file.url }}" download="{{ document.title|default:'document' }}-{{ document.id }}" 
+                       class="inline-block w-full text-center bg-orange-600 text-white py-2 rounded-md hover:bg-orange-700 transition duration-150 font-medium mb-2">
+                        ⬇️ Download
+                    </a>
+                    
+                    <!-- Optional: View PDF Button -->
+                    {% if document.file.url|slice:"-4:" == ".pdf" %}
+                        <a href="{{ document.file.url }}" target="_blank"
+                           class="inline-block w-full text-center bg-gray-600 text-white py-2 rounded-md hover:bg-gray-700 transition duration-150 font-medium">
+                            👁️ View PDF
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+        
+        </div>
+    {% endif %}
+
+    <!-- No content message -->
+    {% if not photos and not videos and not documents %}
+        <div class="text-center py-12 bg-white shadow rounded-lg">
+            <div class="text-6xl mb-4">📭</div>
+            <p class="text-lg text-gray-600 font-semibold">No media files available yet</p>
+            <p class="text-sm text-gray-400 mt-2">Please check back later for new content</p>
+        </div>
+    {% endif %}
+
+{% endblock content %}
